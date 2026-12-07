@@ -174,7 +174,7 @@ Two parts are not in the default list and are submitted by name:
   `scripts/server/decisions.py` scores the answers as go/no-go, coverage and dispatch decisions.
   - Six terrains: ours (uncapped and cap 64, 16-thread builds of about 2 h) and DGG (1e-3 and 1e-4, minutes).
   - TJ and GI only: landmarks (64, 256 and 1,024; about 2 h) and SEP (about 3 h).
-  - One scoring job per terrain writes `review/decisions.<T>.json`.
+  - One scoring job per terrain writes `review/decisions.<T>.json` (scored on the pre-fix truth: superseded by `proxfix`, deleted).
   - It needs `comp/prox.<T>.pairs` from `proxexp` and the tools rebuilt:
     `make -C cpp -j8 BIN=bin2 all dgg bin2/landmark_bench bin2/sep_bench`.
 

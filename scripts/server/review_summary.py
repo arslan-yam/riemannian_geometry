@@ -147,7 +147,7 @@ for p in sorted(glob.glob(os.path.join(RV, "fu.*.json")) + glob.glob(os.path.joi
         f"{v8['index_bytes'] / 1e6:.0f}" if v8 else "--", lat, ind["uncertified"] if ind else "--", cc, rmax)
 
 print("\n## 8. Decision workload (100 queries x 10,000 objects, 0.5M faces; truth recomputed with the fixed VTP)\n")
-print("decisions2.<T>.json (the decisions.<T>.json files used the 17 Oct truth, before the VTP fix: superseded).\n")
+print("decisions2.<T>.json (the earlier decisions.<T>.json used the 17 Oct truth, before the VTP fix, and were deleted).\n")
 head("terrain", "method", "interval viol.", "unsafe go 1/3/10%", "lost go 1/3/10%", "range: queries with a miss 1/3/10%",
      "kNN wrong k=1/10", "undecided pairs 1/3/10%", "kNN k=10 refined objects")
 for T in ("TJ", "GI", "AU", "LH", "SC", "VS"):

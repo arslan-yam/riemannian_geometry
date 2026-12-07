@@ -145,7 +145,7 @@ Ours for comparison (cap 64, 8-bit / uncapped): see tab:server-ours; width media
 
 ## 8. Decision workload (100 queries x 10,000 objects, 0.5M faces; truth recomputed with the fixed VTP)
 
-decisions2.<T>.json (the decisions.<T>.json files used the 17 Oct truth, before the VTP fix: superseded).
+decisions2.<T>.json (the earlier decisions.<T>.json used the 17 Oct truth, before the VTP fix, and were deleted).
 
 | terrain | method | interval viol. | unsafe go 1/3/10% | lost go 1/3/10% | range: queries with a miss 1/3/10% | kNN wrong k=1/10 | undecided pairs 1/3/10% | kNN k=10 refined objects |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

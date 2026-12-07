@@ -280,7 +280,7 @@ A terrain $T$ is a triangulated height field: a triangulation of points $(x_v,y_
 $(x,y)$ is a planar triangulation of a domain $U\subset\mathbb R^2$, the chart. We write $n$ for the number
 of vertices. Each face $f$ carries a cost $w_f \ge w_{\min} > 0$; an unweighted terrain has $w\equiv 1$. The
 cost $L(\gamma)$ of a curve $\gamma$ on $T$ is $\sum_f w_f$ times its 3-D length inside $f$, and $d(p,q)$ is
-the infimum over curves from $p$ to $q$. Shortest paths exist by compactness. We assume that $T$ is connected,
+the infimum over curves from $p$ to $q$. Shortest paths exist by compactness. As in all terrain oracles, distances are those of this polyhedral surface: the TIN is the model of the terrain, and the certificate is relative to it, not to a smooth surface the samples may come from. We assume that $T$ is connected,
 and a query with $s=t$ returns $\LB=\UB=0$. For a point $p$ of $T$ we write
 $p$ also for its chart position and $P$ for the point in space.
 
@@ -1037,7 +1037,7 @@ queried many times, needs answers in microseconds, or needs a bound on each answ
 NeuroGF is the smallest index by far, 0.25\,MB of network weights, but its mean error is 0.2--0.6\% and single
 pairs are off by 4--13\%, with no indication of which. We checked that this is not an artefact of our setup.
 Distance-to-surface targets measured exactly instead of against a subsampled surface give the same accuracy (0.41\%
-against 0.40\% on TJ), and 800 epochs instead of their 400 lower the mean error by 11--15\% and the maximum from 13.4\%
+against 0.40\% on TJ), and 800 training epochs instead of the 400 in the authors' code lower the mean error by 11--15\% and the maximum from 13.4\%
 to 9.1\%, at twice the training time. An exact VTP sweep takes 6.3--6.6\,s per query.
 SEP~\cite{gotsman2022compressing}, which we reimplemented with exact VTP sweeps, builds in 2.7--3.1\,h into
 228--236\,MB (110--114 doubles per vertex) and answers in 6.5--8.7\,$\mu$s with a mean error of 0.34--0.37\%, close to
@@ -1335,12 +1335,13 @@ missing an object; kNN: wrong sets for $k=1$/10; undecided: pairs per million an
 \label{tab:decisions}
 \small
 \setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
 method & ter. & unsafe & lost & misses & kNN & undecided & kNN und.\\
 \midrule
 \input{tab_decisions}
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \paragraph{The small terrains on the cluster.}
@@ -1401,12 +1402,22 @@ uncapped index stores 1.8 times as many labels and builds 2.4 times as long, tho
 (Table~\ref{tab:adversarial}). On weighted terrains we certify only the upper bound.
 
 \paragraph{Distances, not paths.}
-The index returns distances and intervals, not paths. $\UB$ is the length of a path through the minimising portal,
-and that path could be traced by two exact sweeps from $s$ and $t$ on their ellipse sub-meshes, but we have not
-implemented path reporting, and all our timings are for distances.
+The index returns distances and intervals, not paths. $\UB$ is the length of a path through the minimising portal. The exact sweeps of the build already know, for every label, the last pseudo-source (saddle vertex) on its geodesic; stored as a parent pointer per label, it would let a query trace the path in time linear in the number of edges the path crosses, at the cost of a larger index. Without it, the path needs two exact sweeps from $s$ and $t$ on their ellipse sub-meshes. We have not implemented path reporting, and all our timings are for distances.
 
 \paragraph{Static terrains.}
 The index is static. Terrains that change, the setting of UP-Oracle, would need the affected cuts rebuilt.
+
+\paragraph{Beyond polyhedral terrains.}
+Only one ingredient of the certificate is specific to polyhedral terrains: exact labels. The sandwich lemma uses only that a
+shortest path crosses the cut line and that the cut is itself a curve; the rows are 1-Lipschitz by the triangle
+inequality; and the window and ellipse lemmas use only the chart bound $d(p,q)\ge\lambda|p-q|$. All of these hold for a
+two-dimensional Riemannian manifold with a global chart in which the metric satisfies $g\succeq\lambda^2 I$. The size
+bounds additionally need $g\preceq\Lambda^2 I$, and closed surfaces need an atlas and cuts that separate. What such a
+manifold lacks is an exact geodesic solver. Geodesics on a smooth metric are solutions of an ODE, and fast marching,
+the heat method or shooting return distances with errors that are not bounded rigorously. A label that is too long by an unknown amount can push a lower-bound term above $d$, and one that is too short breaks the upper bound. This is why our weighted index, a piecewise constant conformal metric whose Steiner-graph labels are lengths of graph paths and so never too short, certifies only $\UB$. The lower bound would return with labels whose error is bounded: each lower-bound term
+would subtract that bound, exactly as it subtracts the decoding error of the coded labels. Such labels could come from
+a validated geodesic solver, or from a polyhedral approximation whose distances provably lie within $1\pm\eta$ of the
+manifold's, which would give the interval $[(1-\eta)\LB,(1+\eta)\UB]$. We leave both to future work. The chart itself may not be needed: on any triangle mesh in $\mathbb R^3$ the bound $d(p,q)\ge|PQ|$ holds without a chart, a path between points on opposite sides of an axis-parallel plane crosses that plane, and the window and ellipse lemmas hold with boxes and ellipsoids in space. The certificate therefore appears to carry over to general meshes with cut planes, whose runs may then be closed loops. How the index size behaves on folded surfaces, where the chord is a weak bound, is open.
 
 \section{Conclusion}
 
